@@ -18,7 +18,7 @@ Abre o endereço apresentado pelo Vite. Não precisas de Firebase nem de login p
 - Preparação em casa e ajuste exclusivo de uma ocorrência ou da quantidade habitual.
 - Checklist, preço real por unidade de medida e estabelecimento, histórico e gráficos por período civil.
 - Armazenamento local e exportação JSON; PWA básica (cache após acesso online em produção).
-- Firebase opcional: cópia integral manual com revisão para evitar sobrescrita concorrente. Sincronização automática multi-dispositivo e importação de backup ainda não implementadas. Não usar dados sensíveis neste repositório público.
+- Firebase opcional: sincronização automática com controlo de revisão e deteção de conflitos por registo. Importação de backup ainda não implementada. Não usar dados sensíveis neste repositório público.
 
 ## Firebase
 1. Cria um projeto no Firebase Console, regista uma aplicação web e cria Cloud Firestore.
@@ -27,7 +27,7 @@ Abre o endereço apresentado pelo Vite. Não precisas de Firebase nem de login p
 4. Substitui REPLACE_WITH_OWNER_UID em firestore.rules pelo UID da tua conta (regra fecha o acesso a terceiros). Não uses regras públicas.
 5. Instala/usa Firebase CLI: `npx firebase-tools login`, `npx firebase-tools use --add`.
 6. Executa `npm run build` e `npx firebase-tools deploy --only hosting,firestore:rules`. Autoriza o domínio publicado no Firebase Authentication se necessário.
-7. No app, usa 'Consultar versão remota' antes do primeiro envio. Em novo dispositivo, descarrega primeiro a cópia remota. Faz backup antes de substituir dados locais.
+7. No app, autoriza a mesma conta Google e clica em 'Ativar sincronização automática' em cada dispositivo. Os dados distintos são combinados; conflitos pedem confirmação. Exporta backup antes de ativar se já tens dados em mais de um dispositivo.
 
 ## Regras
 - Semana segunda–domingo; calendário local. Trimestres e semestres civis. Valores monetários em cêntimos; orçamento e gastos reais por data da compra.
@@ -37,7 +37,14 @@ Abre o endereço apresentado pelo Vite. Não precisas de Firebase nem de login p
 - Versão 0.1: validação básica de backup, sem gestão de lotes, OCR, código de barras, alertas push ou otimização de carrinho.
 
 ## Próximos passos
-Testes de interface, sincronização granular e automática, importação/validação de backup, reservas de despesas futuras, preços por embalagem, gestão de despensa, notificações e comparação de carrinhos completos.
+Testes de interface, migração da sincronização para documentos granulares, importação/validação de backup, reservas de despesas futuras, preços por embalagem, gestão de despensa, notificações e comparação de carrinhos completos.
 
 ## Atualização: preços, etiquetas e previsão
 O preço de referência pode usar kg/g, L/mL, unidades, dúzias ou embalagens, conforme a medida do produto. Para unidades/embalagens com preço por peso ou volume, indica a medida média e, na compra, a quantidade real medida. Os dados anteriores mantêm o significado original. Tags podem ser criadas diretamente no formulário, filtram produtos e compras e não alteram a recorrência quando expiram. Prioridades ordenam os produtos e o orçamento sugere rever produtos opcionais ou de prioridade baixa, sem os remover. A previsão reserva compras conhecidas para as semanas seguintes do mês; preços em falta e semanas que atravessam meses são assinalados. Não equivale a uma garantia de saldo.
+
+## Sincronização automática (fase inicial)
+- Sem Firebase ou sem ativação, funciona em modo local sem login. A autorização Google protege o Firestore; mantém as regras de proprietário já existentes.
+- Alterações ficam primeiro no armazenamento local (incluindo a última versão comum e revisão). A sincronização tenta enviar após 750 ms de alterações, de 15 em 15 segundos com o app visível, ao voltar à janela ou recuperar a ligação. Não sincroniza com o navegador fechado.
+- As alterações em produtos, compras, tags e campos de orçamento diferentes são combinadas. Alterações simultâneas no mesmo registo pedem decisão; ambas as versões podem ser exportadas. Nenhum conflito é resolvido automaticamente por última escrita. A primeira ativação combina com base no estado inicial; produtos criados independentemente com IDs diferentes podem aparecer duplicados.
+- O tema é local. Usa apenas uma aba ativa por navegador nesta versão. O Firestore ainda guarda um documento por conta; a aplicação bloqueia envios acima de 700 000 bytes JSON como proteção aproximada antes do limite do Firestore (1 MiB). Uma migração para documentos granulares será necessária antes de acumular um histórico muito grande. O armazenamento local pode igualmente atingir a quota do navegador.
+- Não existe sincronização em segundo plano com a aplicação fechada; reconecta ao abrir. Não apagues os dados do navegador enquanto houver alterações por enviar. A exportação continua disponível em Configurações.
