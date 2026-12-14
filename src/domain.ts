@@ -4,7 +4,7 @@ export type Product = {id:string; name:string; category:string; unit:string; qua
 export type Tag = {id:string; name:string; end:string};
 export type Item = {id:string; productId:string; date:string; name:string; category:string; unit:string; planned:number; stock:number; quantity:number; estimate:number|null; price:number|null; store:string; status:'pending'|'bought'|'skipped'; boughtDate:string; priority:Priority};
 export type State = {version:1; products:Product[]; items:Item[]; tags:Tag[]; stores:string[]; budget:{weekly:number;monthly:number}; dark:boolean};
-export const initial:State={version:1,products:[],items:[],tags:[],stores:[],budget:{weekly:75,monthly:300},dark:false};
+export const initial:State={version:1,products:[],items:[],tags:[],stores:[],budget:{weekly:7500,monthly:30000},dark:false};
 export const uid=()=>crypto.randomUUID();
 export const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export const today=()=>dateKey(new Date());
