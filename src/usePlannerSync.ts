@@ -46,7 +46,8 @@ export function usePlannerSync(){
     blocked.current=conflict;setIssue(conflict);setStatus('conflict');return;
    }
    const nextMeta={...meta,base:shared(remote),revision};
-   if(!commit({state:merged.state,sync:nextMeta}))return;
+   const mergedState=sameShared(now.state,merged.state)?now.state:merged.state;
+   if(!commit({state:mergedState,sync:nextMeta}))return;
    if(!sameShared(merged.state,remote)){
     const payload=shared(merged.state);
     const nextRevision=await cloud.push(u,payload,revision);if(!valid())return;
