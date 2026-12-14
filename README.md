@@ -38,3 +38,6 @@ Abre o endereço apresentado pelo Vite. Não precisas de Firebase nem de login p
 
 ## Próximos passos
 Testes de interface, sincronização granular e automática, importação/validação de backup, reservas de despesas futuras, preços por embalagem, gestão de despensa, notificações e comparação de carrinhos completos.
+
+## Atualização: preços, etiquetas e previsão
+O preço de referência pode usar kg/g, L/mL, unidades, dúzias ou embalagens, conforme a medida do produto. Para unidades/embalagens com preço por peso ou volume, indica a medida média e, na compra, a quantidade real medida. Os dados anteriores mantêm o significado original. Tags podem ser criadas diretamente no formulário, filtram produtos e compras e não alteram a recorrência quando expiram. Prioridades ordenam os produtos e o orçamento sugere rever produtos opcionais ou de prioridade baixa, sem os remover. A previsão reserva compras conhecidas para as semanas seguintes do mês; preços em falta e semanas que atravessam meses são assinalados. Não equivale a uma garantia de saldo.
