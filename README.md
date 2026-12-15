@@ -68,3 +68,6 @@ O fluxo de grupos substitui a sincronização pessoal antiga na interface. Faz b
 
 ### Testar permissões sem dados reais
 `npm install` e `npx --yes firebase-tools@14 emulators:exec --project demo-planner --only firestore "npm run test:rules"` (Java 21). O workflow Firestore access rules executa estes testes separadamente do build. O colaborador pode corrigir o histórico completo do módulo compras; as regras atuais não limitam cada edição a um único produto nem à semana corrente. Usa apenas uma aba ativa por navegador.
+
+## Ajuda integrada
+Cada aba tem dicas e um botão de ajuda no cabeçalho; o início tem um guia com atalhos para configurar o Planner. Em Configurações, as dicas podem ser desativadas localmente sem retirar o botão de ajuda. O guia de convites tem dois percursos (administrador e convidado), e o administrador pode copiar instruções com o código do grupo para enviar por mensagem. O envio é manual e o UID continua a exigir autorização no servidor.
