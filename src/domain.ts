@@ -3,13 +3,14 @@ export type Priority = 'essential'|'high'|'normal'|'low'|'optional';
 export type Pricing = {priceUnit?:string; size?:number; sizeUnit?:string};
 export type Product = Pricing & {id:string; name:string; category:string; unit:string; quantity:number; estimate:number|null; priority:Priority; tags:string[]; frequency:Frequency; start:string; end:string; weekday:number; day:number; interval:number; archived:boolean};
 export type Tag = {id:string; name:string; end:string};
-export type Item = Pricing & {actualPriceUnit?:string; actualMeasure?:number|null; buyerId?:string;id:string; productId:string; date:string; name:string; category:string; unit:string; planned:number; stock:number; quantity:number; estimate:number|null; price:number|null; store:string; status:'pending'|'bought'|'skipped'; boughtDate:string; priority:Priority};
+export type Item = Pricing & {actualPriceUnit?:string; actualMeasure?:number|null; buyerId?:string;buyerUid?:string;buyerName?:string;id:string; productId:string; date:string; name:string; category:string; unit:string; planned:number; stock:number; quantity:number; estimate:number|null; price:number|null; store:string; status:'pending'|'bought'|'skipped'; boughtDate:string; priority:Priority};
 export type Person = {id:string;name:string;archived:boolean};
-export type Goal = {id:string;name:string;personId:string;target:number;deadline:string;priority:Priority;note:string;archived:boolean};
+export type Goal = {private?:boolean;id:string;name:string;personId:string;target:number;deadline:string;priority:Priority;note:string;archived:boolean};
 export type Contribution = {id:string;name:string;goalId:string;amount:number;date:string;note:string};
 export type Bill = {id:string;name:string;category:string;amount:number;day:number;start:string;end:string;monthly:boolean;personId:string;archived:boolean};
 export type BillPayment = {settled?:boolean;id:string;name:string;billId:string;month:string;category:string;due:string;expected:number;amount:number;date:string;personId:string};
-export type State = {people?:Person[];goals?:Goal[];contributions?:Contribution[];bills?:Bill[];billPayments?:BillPayment[];version:1; products:Product[]; items:Item[]; tags:Tag[]; stores:string[]; budget:{weekly:number;monthly:number}; dark:boolean};
+export type Income = {id:string;name:string;personId:string;amount:number;date:string;category:string};
+export type State = {incomes?:Income[];people?:Person[];goals?:Goal[];contributions?:Contribution[];bills?:Bill[];billPayments?:BillPayment[];version:1; products:Product[]; items:Item[]; tags:Tag[]; stores:string[]; budget:{weekly:number;monthly:number}; dark:boolean};
 export const initial:State={version:1,products:[],items:[],tags:[],stores:[],budget:{weekly:7500,monthly:30000},dark:false};
 export const uid=()=>crypto.randomUUID();
 export const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -101,5 +102,5 @@ export function updateProduct(s:State,p:Product):State{
 }
 export function isState(x:unknown):x is State{
  if(!x||typeof x!=='object')return false;
- const s=x as State;return s.version===1&&Array.isArray(s.products)&&Array.isArray(s.items)&&Array.isArray(s.tags)&&Array.isArray(s.stores)&&[s.people,s.goals,s.contributions,s.bills,s.billPayments].every(v=>v===undefined||Array.isArray(v))&&!!s.budget&&Number.isFinite(s.budget.weekly)&&s.budget.weekly>=0&&Number.isFinite(s.budget.monthly)&&s.budget.monthly>=0;
+ const s=x as State;return s.version===1&&Array.isArray(s.products)&&Array.isArray(s.items)&&Array.isArray(s.tags)&&Array.isArray(s.stores)&&[s.people,s.goals,s.contributions,s.bills,s.billPayments,s.incomes].every(v=>v===undefined||Array.isArray(v))&&!!s.budget&&Number.isFinite(s.budget.weekly)&&s.budget.weekly>=0&&Number.isFinite(s.budget.monthly)&&s.budget.monthly>=0;
 }

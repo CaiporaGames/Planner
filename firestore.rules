@@ -1,10 +1,56 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace OWNER_UID before deployment. Deny everyone else.
+    function signed() { return request.auth != null; }
+    function owner(g) { return signed() && request.auth.uid == g; }
+    function memberPath(g) { return /databases/$(database)/documents/groups/$(g)/members/$(request.auth.uid); }
+    function member(g) { return signed() && exists(memberPath(g)) && get(memberPath(g)).data.role in ['member','shopper']; }
+    function access(g) { return owner(g) || member(g); }
+    function finance(g) { return owner(g) || (member(g) && get(memberPath(g)).data.role == 'member'); }
+    function envelope() {
+      return request.resource.data.keys().hasOnly(['revision','data']) &&
+        request.resource.data.keys().hasAll(['revision','data']) &&
+        request.resource.data.revision is int && request.resource.data.data is map;
+    }
+    function validModule(k) {
+      let d = request.resource.data.data;
+      return (k == 'catalog' && d.keys().hasOnly(['products','tags','stores','people','budget']) && d.keys().hasAll(['products','tags','stores','people','budget']) && d.products is list && d.tags is list && d.stores is list && d.people is list && d.budget is map)
+        || (k == 'shopping' && d.keys().hasOnly(['items']) && d.keys().hasAll(['items']) && d.items is list)
+        || (k == 'finance' && d.keys().hasOnly(['goals','contributions','bills','billPayments','incomes']) && d.keys().hasAll(['goals','contributions','bills','billPayments','incomes']) && d.goals is list && d.contributions is list && d.bills is list && d.billPayments is list && d.incomes is list);
+    }
+    function validPrivate() {
+      let d = request.resource.data.data;
+      return d.keys().hasOnly(['goals','contributions']) && d.keys().hasAll(['goals','contributions']) && d.goals is list && d.contributions is list;
+    }
+    match /groups/{g} {
+      allow get: if access(g);
+      allow list: if false;
+      allow create: if owner(g) && request.resource.data.keys().hasOnly(['name','ownerUid','version']) && request.resource.data.ownerUid == g && request.resource.data.version == 1 && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100;
+      allow update, delete: if false;
+      match /members/{u} {
+        allow get: if owner(g) || (signed() && request.auth.uid == u);
+        allow list: if owner(g);
+        allow create, update: if owner(g) && u != g && exists(/databases/$(database)/documents/groups/$(g)) && request.resource.data.keys().hasOnly(['name','role']) && request.resource.data.name is string && request.resource.data.name.size() <= 100 && request.resource.data.role in ['member','shopper'];
+        allow delete: if owner(g) && u != g;
+      }
+      match /modules/{k} {
+        allow get: if (k in ['catalog','shopping'] && access(g)) || (k == 'finance' && finance(g));
+        allow list: if false;
+        allow create: if owner(g) && existsAfter(/databases/$(database)/documents/groups/$(g)) && envelope() && validModule(k) && request.resource.data.revision == 1;
+        allow update: if ((k == 'shopping' && access(g)) || (k in ['catalog','finance'] && finance(g))) && envelope() && validModule(k) && request.resource.data.revision == resource.data.revision + 1;
+        allow delete: if false;
+      }
+      match /privateGoals/{u} {
+        allow get: if finance(g) && request.auth.uid == u;
+        allow list: if false;
+        allow create: if finance(g) && request.auth.uid == u && existsAfter(/databases/$(database)/documents/groups/$(g)) && envelope() && validPrivate() && request.resource.data.revision == 1;
+        allow update: if finance(g) && request.auth.uid == u && envelope() && validPrivate() && request.resource.data.revision == resource.data.revision + 1;
+        allow delete: if false;
+      }
+    }
+    // Legacy owner-only document; kept closed unless explicitly configured.
     match /owners/{uid}/planner/{doc} {
-      allow read, write: if request.auth != null && request.auth.uid == uid
-        && uid == 'REPLACE_WITH_OWNER_UID' && doc == 'state';
+      allow read, write: if signed() && request.auth.uid == uid && uid == 'REPLACE_WITH_OWNER_UID' && doc == 'state';
     }
   }
 }
