@@ -12,16 +12,16 @@ export function PageHelp({page,shopper,showHint,open,setOpen}:{page:HelpKey;shop
 }
 export function StartGuide({s,hasGroup,nav}:{s:State;hasGroup:boolean;nav:(page:HelpKey)=>void}){
  const [expanded,setExpanded]=useState(true);
- const tasks:{label:string;detail:string;done:boolean;page:HelpKey}[]=[
+ const tasks:{label:string;detail:string;done:boolean|null;page:HelpKey}[]=[
  {label:'Criar perfis',detail:'Organiza os dados por pessoa.',done:(s.people??[]).some(p=>!p.archived),page:'people'},
  {label:'Adicionar produtos',detail:'Gera a tua lista de compras recorrente.',done:s.products.some(p=>!p.archived),page:'products'},
- {label:'Configurar orçamento do mercado',detail:'Revê os limites semanais e mensais.',done:false,page:'budget'},
+ {label:'Configurar orçamento do mercado',detail:'Revê os limites semanais e mensais.',done:null,page:'budget'},
  {label:'Registar contas da casa',detail:'Acompanha o que falta pagar.',done:(s.bills??[]).some(b=>!b.archived),page:'expenses'},
  {label:'Registar um rendimento',detail:'Acompanha o saldo mensal.',done:!!s.incomes?.length,page:'income'},
  {label:'Criar um objetivo',detail:'Planeia a tua poupança.',done:(s.goals??[]).some(g=>!g.archived),page:'goals'},
  {label:'Partilhar com outras pessoas (opcional)',detail:'Cria ou entra num grupo autorizado.',done:hasGroup,page:'settings'}
  ];
- return <section className="panel start-guide"><div className="section-head"><h2><HelpCircle size={20}/> Primeiros passos</h2><button className="secondary small" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Recolher':'Mostrar guia'}</button></div>{expanded&&<><p>Começa pelo que precisas. Não é obrigatório completar todos os passos.</p>{tasks.map(t=><div className="guide-task" key={t.page}><CheckCircle2 size={20} className={t.done?'green':'guide-unchecked'} aria-label={t.done?'Já iniciado':'Por iniciar'}/><div><b>{t.label}</b><small>{t.detail}</small></div><button className="secondary small" onClick={()=>nav(t.page)} aria-label={'Abrir '+t.label}>Abrir <ArrowRight size={14}/></button></div>)}</>}</section>
+ return <section className="panel start-guide"><div className="section-head"><h2><HelpCircle size={20}/> Primeiros passos</h2><button className="secondary small" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Recolher':'Mostrar guia'}</button></div>{expanded&&<><p>Começa pelo que precisas. Não é obrigatório completar todos os passos.</p>{tasks.map(t=><div className="guide-task" key={t.page}>{t.done===null?<ArrowRight size={20} className="guide-unchecked" aria-label="Rever configuração"/>:<CheckCircle2 size={20} className={t.done?'green':'guide-unchecked'} aria-label={t.done?'Já iniciado':'Por iniciar'}/>}<div><b>{t.label}</b><small>{t.detail}</small></div><button className="secondary small" onClick={()=>nav(t.page)} aria-label={'Abrir '+t.label}>Abrir <ArrowRight size={14}/></button></div>)}</>}</section>
 }
 export function InviteGuide({owner,joined}:{owner:boolean;joined:boolean}){
  const [mode,setMode]=useState<'owner'|'guest'>(owner?'owner':'guest'),[open,setOpen]=useState(!joined);
