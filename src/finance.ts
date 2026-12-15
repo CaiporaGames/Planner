@@ -34,3 +34,5 @@ export function financeMonth(s:State,month:string){
  return {rows,market,total,paidDue:rows.reduce((n,r)=>n+r.amount,0),expected:rows.reduce((n,r)=>n+r.expected,0),remaining:rows.reduce((n,r)=>n+billRemaining(r),0),unpriced:s.items.filter(i=>i.status==='bought'&&i.boughtDate>=a&&i.boughtDate<=b&&i.price===null).length,chart:Object.entries(byCategory).filter(([,v])=>v>0).map(([name,value])=>({name,value:value/100}))};
 }
 export function newBill():Bill{return {id:crypto.randomUUID(),name:'',category:'Habitação',amount:0,day:1,start:today().slice(0,7)+'-01',end:'',monthly:true,personId:'',archived:false}}
+
+export function incomeMonth(s:State,month:string){const [a,b]=monthBounds(month+'-01');const rows=(s.incomes??[]).filter(i=>i.date>=a&&i.date<=b).sort((a,b)=>b.date.localeCompare(a.date));const received=rows.reduce((n,i)=>n+i.amount,0);const expenses=financeMonth(s,month);return {rows,received,expenses:expenses.total,balance:received-expenses.total,remaining:expenses.remaining,afterBills:received-expenses.total-expenses.remaining,unpriced:expenses.unpriced}}
