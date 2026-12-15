@@ -13,3 +13,5 @@ describe('finanças familiares',()=>{
  it('calcula contribuições e poupança mensal sem incluir nos gastos',()=>{const s={...initial,goals:[goal],contributions:[{id:'c',name:'Poupança',goalId:goal.id,amount:20000,date:'2026-08-01',note:''}]};expect(goalSaved(s,goal.id)).toBe(20000);expect(goalMonthly(s,goal,'2026-09-01')).toBe(25000);expect(financeMonth(s,'2026-08').total).toBe(0)});
  it('sincroniza novas coleções e aceita dados anteriores',()=>{const l={...initial,goals:[goal]},r={...initial,bills:[bill]};const m=mergeState(initial,l,r);expect(m.conflicts).toEqual([]);expect(m.state.goals).toEqual([goal]);expect(m.state.bills).toEqual([bill]);expect(sameShared(initial,{...initial,people:[],goals:[],contributions:[],bills:[],billPayments:[]})).toBe(true)});
 });
+
+it('permite liquidar uma conta por valor real abaixo do previsto',()=>{const row=billRows({...initial,bills:[bill]},'2026-02')[0];const s={...initial,bills:[bill],billPayments:[{...row,amount:2500,date:'2026-02-28',settled:true}]};expect(financeMonth(s,'2026-02').remaining).toBe(0);expect(financeMonth(s,'2026-02').total).toBe(2500)});

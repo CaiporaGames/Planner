@@ -8,7 +8,7 @@ export type Person = {id:string;name:string;archived:boolean};
 export type Goal = {id:string;name:string;personId:string;target:number;deadline:string;priority:Priority;note:string;archived:boolean};
 export type Contribution = {id:string;name:string;goalId:string;amount:number;date:string;note:string};
 export type Bill = {id:string;name:string;category:string;amount:number;day:number;start:string;end:string;monthly:boolean;personId:string;archived:boolean};
-export type BillPayment = {id:string;name:string;billId:string;month:string;category:string;due:string;expected:number;amount:number;date:string;personId:string};
+export type BillPayment = {settled?:boolean;id:string;name:string;billId:string;month:string;category:string;due:string;expected:number;amount:number;date:string;personId:string};
 export type State = {people?:Person[];goals?:Goal[];contributions?:Contribution[];bills?:Bill[];billPayments?:BillPayment[];version:1; products:Product[]; items:Item[]; tags:Tag[]; stores:string[]; budget:{weekly:number;monthly:number}; dark:boolean};
 export const initial:State={version:1,products:[],items:[],tags:[],stores:[],budget:{weekly:7500,monthly:30000},dark:false};
 export const uid=()=>crypto.randomUUID();
