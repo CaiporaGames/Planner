@@ -9,7 +9,7 @@ function canonical(v:unknown):unknown{
 }
 const equal=(a:unknown,b:unknown)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const sortId=<T extends {id:string}>(xs:T[])=>[...xs].sort((a,b)=>a.id.localeCompare(b.id));
-export function shared(s:State):State{return {...s,dark:false,products:sortId(s.products),items:sortId(s.items),tags:sortId(s.tags),stores:[...s.stores].sort()}}
+export function shared(s:State):State{return {...s,dark:false,people:sortId(s.people??[]),goals:sortId(s.goals??[]),contributions:sortId(s.contributions??[]),bills:sortId(s.bills??[]),billPayments:sortId(s.billPayments??[]),products:sortId(s.products),items:sortId(s.items),tags:sortId(s.tags),stores:[...s.stores].sort()}}
 export function sameShared(a:State,b:State){return equal(shared(a),shared(b))}
 export const newBaseline=(uid:string):Baseline=>({uid,enabled:true,revision:0,base:structuredClone(initial),lastSync:''});
 export function mergeState(base:State,local:State,remote:State,choice?:Choice){
@@ -29,6 +29,6 @@ export function mergeState(base:State,local:State,remote:State,choice?:Choice){
   });
  }
  const stores=[...new Set([...base.stores,...local.stores,...remote.stores])].sort().filter(n=>pick('store:'+n,'Mercado: '+n,base.stores.includes(n),local.stores.includes(n),remote.stores.includes(n)));
- const state:State={version:1,dark:local.dark,products:records('product','Produto',base.products,local.products,remote.products),items:records('item','Compra',base.items,local.items,remote.items),tags:records('tag','Tag',base.tags,local.tags,remote.tags),stores,budget:{weekly:pick('weekly','Limite semanal',base.budget.weekly,local.budget.weekly,remote.budget.weekly),monthly:pick('monthly','Limite mensal',base.budget.monthly,local.budget.monthly,remote.budget.monthly)}};
+ const state:State={version:1,dark:local.dark,people:records('person','Pessoa',base.people??[],local.people??[],remote.people??[]),goals:records('goal','Objetivo',base.goals??[],local.goals??[],remote.goals??[]),contributions:records('contribution','Contribuição',base.contributions??[],local.contributions??[],remote.contributions??[]),bills:records('bill','Despesa',base.bills??[],local.bills??[],remote.bills??[]),billPayments:records('payment','Pagamento',base.billPayments??[],local.billPayments??[],remote.billPayments??[]),products:records('product','Produto',base.products,local.products,remote.products),items:records('item','Compra',base.items,local.items,remote.items),tags:records('tag','Tag',base.tags,local.tags,remote.tags),stores,budget:{weekly:pick('weekly','Limite semanal',base.budget.weekly,local.budget.weekly,remote.budget.weekly),monthly:pick('monthly','Limite mensal',base.budget.monthly,local.budget.monthly,remote.budget.monthly)}};
  return {state,conflicts};
 }
